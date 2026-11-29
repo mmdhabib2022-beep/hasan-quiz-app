@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hasan Quiz Admin</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:18px;background:#080f1e;color:white;font-family:Arial,sans-serif}
+h2{color:#00e6a0;text-align:center}
+h3{color:#00bfff}
+section{background:#111c30;padding:16px;border-radius:12px;margin:18px 0}
+input{width:100%;padding:12px;margin:7px 0;border:1px solid #526078;border-radius:7px;background:#080f1e;color:white}
+button{padding:10px 14px;margin:5px 3px;border:0;border-radius:7px;background:#00e6a0;color:#07131c;font-weight:bold}
+.delete{background:#ff6262}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+th,td{border:1px solid #526078;padding:8px;text-align:left}
+.wrap{overflow-x:auto}
+#message{color:#00e6a0}
+.small{color:#aebbd0;font-size:13px}
+</style>
+</head>
+
+<body>
+<h2>Dashboard Statistics</h2>
+<div style="display:flex;gap:12px;flex-wrap:wrap;margin:15px 0">
+ <div style="background:#172b45;padding:18px;border-radius:10px;flex:1;min-width:120px">
+  মোট প্রশ্ন: <strong id="totalQuestions">0</strong>
+ </div>
+ <div style="background:#172b45;padding:18px;border-radius:10px;flex:1;min-width:120px">
+  মোট খেলোয়াড়: <strong id="totalPlayers">0</strong>
+ </div>
+ <div style="background:#172b45;padding:18px;border-radius:10px;flex:1;min-width:120px">
+  মোট ফলাফল: <strong id="totalResults">0</strong>
+ </div>
+</div>
+
+<h2>Hasan Quiz Admin</h2>
+<p id="message"></p>
+
+<section>
+<h3>ফলাফল</h3>
+<button onclick="loadResults()">Refresh Results</button>
+<div class="wrap">
+<table>
+<thead><tr><th>নাম</th><th>স্কোর</th><th>মোট</th><th>সময়</th></tr></thead>
+<tbody id="results"></tbody>
+</table>
+</div>
+</section>
+
+<section>
+<h3>নতুন প্রশ্ন যোগ করুন</h3>
+<input id="question" placeholder="প্রশ্ন লিখুন">
+<input id="option1" placeholder="উত্তর ১">
+<input id="option2" placeholder="উত্তর ২">
+<input id="option3" placeholder="উত্তর ৩">
+<input id="option4" placeholder="উত্তর ৪">
+<input id="answer" placeholder="সঠিক উত্তরটি হুবহু লিখুন">
+<p class="small">সঠিক উত্তরটি উপরের চারটি উত্তরের একটির সঙ্গে মিলতে হবে।</p>
+<button onclick="addQuestion()">প্রশ্ন যোগ করুন</button>
+</section>
+
+<section>
+<h3>প্রশ্নের তালিকা</h3>
+<button onclick="loadQuestions()">Refresh Questions</button>
+<div id="questions"></div>
+</section>
+
+<button onclick="logout()">Logout</button>
+
+<script>
+async function checkLogin(){
+ const r=await fetch("/api/admin/me");
+ if(!r.ok) location.href="/admin/";
+}
+
+async function loadStats(){
+ try{
+  const r=await fetch("/api/admin/stats");
+  if(!r.ok) return;
+  const data=await r.json();
+  if(!data.success) return;
+  document.getElementById("totalQuestions").textContent=data.questions;
+  document.getElementById("totalPlayers").textContent=data.players;
+  document.getElementById("totalResults").textContent=data.results;
+ }catch(e){
+  console.log("Statistics load failed",e);
+ }
+}
+
+async function loadResults(){
+ try{
+  const r=await fetch("/api/admin/results");
+  if(r.status===401){location.href="/admin/";return;}
+  const data=await r.json();
+  const tbody=document.getElementById("results");
+  tbody.replaceChildren();
+  (data.results||[]).forEach(item=>{
+   const tr=document.createElement("tr");
+   [item.playerName,item.score,item.totalQuestions,item.createdAt].forEach(value=>{
+    const td=document.createElement("td");
+    td.textContent=value??"";
+    tr.appendChild(td);
+   });
+   tbody.appendChild(tr);
+  });
+ }catch(e){document.getElementById("message").textContent="ফলাফল লোড হয়নি";}
+}
+
+async function loadQuestions(){
+ try{
+  const r=await fetch("/api/admin/questions");
+  if(r.status===401){location.href="/admin/";return;}
+  const data=await r.json();
+  const area=document.getElementById("questions");
+  area.replaceChildren();
+
+  (data.questions||[]).forEach(item=>{
+   const div=document.createElement("div");
+   div.style.cssText="border-bottom:1px solid #526078;padding:12px 0";
+   const title=document.createElement("p");
+   title.textContent=item.id+". "+item.question;
+   div.appendChild(title);
+
+   const details=document.createElement("p");
+   details.className="small";
+   details.textContent="উত্তর: "+item.options.join(" | ")+" | সঠিক: "+item.answer;
+   div.appendChild(details);
+
+   const edit=document.createElement("button");
+   edit.textContent="Edit";
+   edit.onclick=()=>editQuestion(item);
+   div.appendChild(edit);
+
+   const btn=document.createElement("button");
+   btn.className="delete";
+   btn.textContent="মুছুন";
+   btn.onclick=()=>deleteQuestion(item.id);
+   div.appendChild(btn);
+   area.appendChild(div);
+  });
+  if(!data.questions?.length) area.textContent="কোনো প্রশ্ন নেই";
+ }catch(e){document.getElementById("message").textContent="প্রশ্ন লোড হয়নি";}
+}
+
+async function addQuestion(){
+ const question=document.getElementById("question").value.trim();
+ const options=["option1","option2","option3","option4"]
+  .map(id=>document.getElementById(id).value.trim())
+  .filter(Boolean);
+ const answer=document.getElementById("answer").value.trim();
+
+ if(!question||options.length<2||!answer){
+  alert("প্রশ্ন, অন্তত ২টি উত্তর এবং সঠিক উত্তর দিন");
+  return;
+ }
+
+ try{
+  const r=await fetch("/api/admin/questions",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({question,options,answer})
+  });
+  const data=await r.json();
+  if(!r.ok||!data.success){
+   alert(data.message||"প্রশ্ন যোগ হয়নি");
+   return;
+  }
+  ["question","option1","option2","option3","option4","answer"]
+   .forEach(id=>document.getElementById(id).value="");
+  alert("প্রশ্ন যোগ হয়েছে!");
+  loadQuestions();
+ }catch(e){alert("সার্ভারের সঙ্গে যোগাযোগ হয়নি");}
+}
+
+async function editQuestion(item){
+ const question=prompt("প্রশ্ন পরিবর্তন করুন:",item.question);
+ if(question===null) return;
+
+ const options=[];
+ for(let i=0;i<item.options.length;i++){
+  const value=prompt("অপশন "+(i+1)+":",item.options[i]);
+  if(value===null) return;
+  options.push(value.trim());
+ }
+
+ const answer=prompt("সঠিক উত্তর লিখুন:",item.answer);
+ if(answer===null) return;
+
+ try{
+  const r=await fetch("/api/admin/questions/"+item.id,{
+   method:"PUT",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({question:question.trim(),options,answer:answer.trim()})
+  });
+  const data=await r.json();
+  if(!r.ok||!data.success){
+   alert(data.message||"প্রশ্ন পরিবর্তন হয়নি");
+   return;
+  }
+  alert("প্রশ্ন পরিবর্তন হয়েছে!");
+  loadQuestions();
+ }catch(e){alert("সার্ভারের সঙ্গে যোগাযোগ হয়নি");}
+}
+
+async function deleteQuestion(id){
+ if(!confirm("এই প্রশ্নটি মুছে ফেলবেন?")) return;
+ try{
+  const r=await fetch("/api/admin/questions/"+id,{method:"DELETE"});
+  const data=await r.json();
+  if(!r.ok||!data.success){alert("প্রশ্ন মুছতে পারেনি");return;}
+  loadQuestions();
+ }catch(e){alert("সার্ভারের সঙ্গে যোগাযোগ হয়নি");}
+}
+
+async function logout(){
+ await fetch("/api/admin/logout",{method:"POST"});
+ location.href="/admin/";
+}
+
+checkLogin().then(()=>{
+ loadStats();
+ loadResults();
+ loadQuestions();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+node_modules/
+admin-config.json
+admin-cookie.txt
+database/
+*.backup*
+server-backup.js
+test-db.js
+test-database.js

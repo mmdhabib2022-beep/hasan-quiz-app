@@ -1,0 +1,37 @@
+[
+  {
+    "id": 1,
+    "question": "বাংলাদেশের রাজধানীর নাম কী?",
+    "options": ["ঢাকা", "চট্টগ্রাম", "রাজশাহী", "খুলনা"],
+    "answer": "ঢাকা"
+  },
+  {
+    "id": 2,
+    "question": "বাংলাদেশের জাতীয় ফুল কোনটি?",
+    "options": ["গোলাপ", "শাপলা", "জবা", "সূর্যমুখী"],
+    "answer": "শাপলা"
+  },
+  {
+    "id": 3,
+    "question": "পৃথিবীর বৃহত্তম মহাসাগর কোনটি?",
+    "options": ["আটলান্টিক", "ভারত", "প্রশান্ত", "আর্কটিক"],
+    "answer": "প্রশান্ত"
+  },
+  {
+    "id": 4,
+    "question": "HTML-এর পূর্ণরূপ কী?",
+    "options": [
+      "HyperText Markup Language",
+      "HighText Machine Language",
+      "HyperTool Multi Language",
+      "HomeText Markup Language"
+    ],
+    "answer": "HyperText Markup Language"
+  },
+  {
+    "id": 5,
+    "question": "এক সপ্তাহে কয় দিন?",
+    "options": ["৫ দিন", "৬ দিন", "৭ দিন", "৮ দিন"],
+    "answer": "৭ দিন"
+  }
+]

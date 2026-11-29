@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hasan Quiz App</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>🧠 Hasan Quiz App</h1>
+        <p>জ্ঞান যাচাই করুন, নিজেকে এগিয়ে নিন!</p>
+    </header>
+
+    <main class="container">
+        <section id="home-screen" class="card">
+            <h2>স্বাগতম!</h2>
+            <p>আপনার সাধারণ জ্ঞান পরীক্ষা করতে প্রস্তুত?</p>
+            <div class="info">
+                <span>১০টি প্রশ্ন</span>
+                <span>প্রতিটি প্রশ্নে ১০ নম্বর</span>
+                <span>সময়: ৫ মিনিট</span>
+            </div>
+            <button id="start-btn">কুইজ শুরু করুন</button>
+        </section>
+
+        <section id="quiz-screen" class="card hidden">
+            <div class="quiz-top">
+                <span id="question-count">প্রশ্ন ১ / ১০</span>
+                <span id="timer">05:00</span>
+            </div>
+
+            <div class="progress">
+                <div id="progress-bar"></div>
+            </div>
+
+            <h2 id="question">প্রশ্ন এখানে দেখাবে</h2>
+            <div id="options"></div>
+
+            <button id="next-btn" disabled>পরবর্তী প্রশ্ন</button>
+        </section>
+
+        <section id="result-screen" class="card hidden">
+            <h2>আপনার ফলাফল</h2>
+            <div id="result-details"></div>
+            <button id="restart-btn">আবার খেলুন</button>
+        </section>
+    </main>
+
+    <footer>
+        <p>© 2026 Hasan Quiz App</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

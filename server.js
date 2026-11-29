@@ -13,6 +13,24 @@ app.use(express.static(path.join(__dirname, "public")));
 
 async function startServer() {
     const { db, saveDatabase } = await initializeDatabase();
+
+    // প্রথমবার চালুর সময় ডিফল্ট প্রশ্ন যোগ করা
+    const questionCount = db.exec("SELECT COUNT(*) FROM questions")[0].values[0][0];
+
+    if (questionCount === 0) {
+        const initialQuestions = JSON.parse(
+            fs.readFileSync(path.join(__dirname, "data", "questions.json"), "utf8")
+        );
+
+        for (const q of initialQuestions) {
+            db.run(
+                "INSERT INTO questions (id, question, options, answer) VALUES (?, ?, ?, ?)",
+                [q.id, q.question, JSON.stringify(q.options), q.answer]
+            );
+        }
+
+        saveDatabase();
+    }
     const requireAdmin = setupAdmin(app);
 
     app.get("/api/admin/results", requireAdmin, (req, res) => {

@@ -2,12 +2,26 @@ const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
 
-const config = JSON.parse(
-    fs.readFileSync(path.join(__dirname, "admin-config.json"), "utf8")
-);
+const isProduction = process.env.NODE_ENV === "production";
+
+let config;
+
+if (process.env.ADMIN_USERNAME && process.env.ADMIN_PASSWORD) {
+    config = {
+        username: process.env.ADMIN_USERNAME,
+        password: process.env.ADMIN_PASSWORD
+    };
+} else if (!isProduction && !process.env.ADMIN_USERNAME && !process.env.ADMIN_PASSWORD) {
+    config = JSON.parse(
+        fs.readFileSync(path.join(__dirname, "admin-config.json"), "utf8")
+    );
+} else {
+    throw new Error("ADMIN_USERNAME and ADMIN_PASSWORD environment variables are required");
+}
 
 const sessions = new Map();
 const SESSION_TIME = 30 * 60 * 1000;
+const secureCookie = isProduction ? "; Secure" : "";
 
 function requireAdmin(req, res, next) {
     const cookie = req.headers.cookie || "";
@@ -39,7 +53,7 @@ function setupAdmin(app) {
 
         res.setHeader(
             "Set-Cookie",
-            `admin_session=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=1800`
+            `admin_session=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=1800${secureCookie}`
         );
 
         res.json({ success: true });
@@ -57,7 +71,7 @@ function setupAdmin(app) {
 
         res.setHeader(
             "Set-Cookie",
-            "admin_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0"
+            `admin_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0${secureCookie}`
         );
 
         res.json({ success: true });

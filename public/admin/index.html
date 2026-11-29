@@ -43,6 +43,7 @@
             background: #00e6a0;
             color: #080f1e;
             font-weight: bold;
+            cursor: pointer;
         }
     </style>
 </head>
@@ -52,41 +53,42 @@
         <p>Hasan Quiz App</p>
 
         <form id="login-form">
-    <input type="text" id="username" placeholder="Admin Username" required>
-    <input type="password" id="password" placeholder="Admin Password" required>
-    <button type="submit">Login</button>
-</form>
+            <input type="text" id="username" placeholder="Admin Username" required>
+            <input type="password" id="password" placeholder="Admin Password" required>
+            <button type="submit">Login</button>
+        </form>
 
-<p id="message"></p>
+        <p id="message"></p>
+    </div>
 
-<script>
-document.getElementById("login-form").onsubmit = async function(e) {
-    e.preventDefault();
+    <script>
+        document.getElementById("login-form").onsubmit = async function(e) {
+            e.preventDefault();
 
-    const response = await fetch("/api/admin/login", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({
-            username: document.getElementById("username").value,
-            password: document.getElementById("password").value
-        })
-    });
+            const message = document.getElementById("message");
+            message.textContent = "লগইন হচ্ছে...";
 
-    const data = await response.json();
+            try {
+                const response = await fetch("/api/admin/login", {
+                    method: "POST",
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify({
+                        username: document.getElementById("username").value,
+                        password: document.getElementById("password").value
+                    })
+                });
 
-    if (data.success) {
-        window.location.href = "/admin/dashboard.html";
-    } else {
-        document.getElementById("message").textContent = "Login ব্যর্থ হয়েছে";
-    }
-};
-</script>
-        document.getElementById("login-form")
-            .addEventListener("submit", function(event) {
-                event.preventDefault();
-                document.getElementById("message").textContent =
-                    "Login ব্যবস্থা এখনো তৈরি হচ্ছে।";
-            });
+                const data = await response.json();
+
+                if (data.success) {
+                    window.location.href = "/admin/dashboard.html";
+                } else {
+                    message.textContent = "Login ব্যর্থ হয়েছে";
+                }
+            } catch (error) {
+                message.textContent = "সার্ভারের সঙ্গে সংযোগ হয়নি";
+            }
+        };
     </script>
 </body>
 </html>

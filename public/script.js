@@ -205,12 +205,19 @@ async function finishQuiz() {
     const percentage = (score / totalMarks) * 100;
 
     resultDetails.innerHTML = `
-        <p>মোট প্রশ্ন: ${questions.length}</p>
-        <p>সঠিক উত্তর: ${correctAnswers}</p>
-        <p>ভুল উত্তর: ${wrongAnswers}</p>
-        <p>মোট নম্বর: ${score} / ${totalMarks}</p>
-        <p>প্রাপ্ত হার: ${percentage}%</p>
-        <h3>Leaderboard</h3>
+        <div class="result-congratulations">
+            ${percentage === 100 ? "🎉 অসাধারণ! সব প্রশ্নের সঠিক উত্তর!" : "👏 কুইজ সম্পন্ন করেছেন!"}
+        </div>
+        <div class="result-score-card">
+            <span>আপনার স্কোর</span>
+            <strong>${score}<small> / ${totalMarks}</small></strong>
+            <span class="result-percentage">${percentage}%</span>
+        </div>
+        <div class="result-stats">
+            <p>মোট প্রশ্ন: ${questions.length}</p>
+            <p>সঠিক উত্তর: ${correctAnswers}</p>
+            <p>ভুল উত্তর: ${wrongAnswers}</p>
+        </div>
     `;
 
     let playerName = prompt("আপনার নাম লিখুন:");
@@ -278,7 +285,8 @@ const historyButton = document.createElement("button");
 
         if (data.success) {
             const heading = document.createElement("h3");
-            heading.textContent = "Top 10 Leaderboard";
+            heading.textContent = "🏆 Top 10 Leaderboard";
+            heading.className = "leaderboard-heading";
             resultDetails.appendChild(heading);
 
             data.leaderboard.forEach((player, index) => {

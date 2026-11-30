@@ -1,7 +1,8 @@
 node_modules/
 admin-config.json
 admin-cookie.txt
-database/
+database/*.db
+database/*.backup*
 *.backup*
 server-backup.js
 test-db.js

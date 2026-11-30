@@ -144,7 +144,7 @@ app.put("/api/admin/questions/:id", requireAdmin, async (req, res) => {
                 return res.status(404).json({ success: false });
             }
 
-            res.json({ success: true });
+            res.json({ success: true, message: "Quiz result saved successfully!" });
         } catch (error) {
             res.status(500).json({ success: false });
         }
@@ -167,7 +167,7 @@ app.put("/api/admin/questions/:id", requireAdmin, async (req, res) => {
                 return res.status(404).json({ success: false });
             }
 
-            res.json({ success: true });
+            res.json({ success: true, message: "Quiz result saved successfully!" });
         } catch (error) {
             res.status(500).json({ success: false });
         }
@@ -278,7 +278,7 @@ app.post("/api/results", async (req, res) => {
     app.get("/api/results", async (req, res) => {
         try {
             const result = await pool.query(`
-                SELECT player_name, score, total_questions, created_at
+                SELECT player_name AS "playerName", score, total_questions AS "totalQuestions", created_at AS "createdAt"
                 FROM (
                     SELECT
                         player_name,
@@ -296,7 +296,7 @@ app.post("/api/results", async (req, res) => {
                 LIMIT 10
             `);
 
-            res.json({ success: true, results: result.rows });
+            res.json({ success: true, leaderboard: result.rows });
         } catch (error) {
             res.status(500).json({ success: false });
         }
@@ -310,7 +310,7 @@ app.get("/api/player/:playerName", async (req, res) => {
             }
 
             const result = await pool.query(
-                `SELECT player_name, score, total_questions, created_at
+                `SELECT player_name AS "playerName", score, total_questions AS "totalQuestions", created_at AS "createdAt"
                 FROM results
                 WHERE LOWER(TRIM(player_name)) = LOWER($1)
                 ORDER BY created_at DESC, id DESC
@@ -320,7 +320,8 @@ app.get("/api/player/:playerName", async (req, res) => {
 
             res.json({
                 success: true,
-                results: result.rows
+                playerName,
+                history: result.rows
             });
         } catch (error) {
             res.status(500).json({ success: false });

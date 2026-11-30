@@ -111,6 +111,13 @@ tbody tr:nth-child(even) td{background:#192e49}
 
 <section>
 <h3>নতুন প্রশ্ন যোগ করুন</h3>
+<label for="category">প্রশ্নের বিষয় নির্বাচন করুন</label>
+<select id="category">
+    <option value="সাধারণ জ্ঞান">সাধারণ জ্ঞান</option>
+    <option value="বাংলা">বাংলা</option>
+    <option value="বিজ্ঞান">বিজ্ঞান</option>
+    <option value="প্রযুক্তি">প্রযুক্তি</option>
+</select>
 <input id="question" placeholder="প্রশ্ন লিখুন">
 <input id="option1" placeholder="উত্তর ১">
 <input id="option2" placeholder="উত্তর ২">
@@ -180,7 +187,7 @@ async function loadQuestions(){
    const div=document.createElement("div");
    div.style.cssText="border-bottom:1px solid #526078;padding:12px 0";
    const title=document.createElement("p");
-   title.textContent=item.id+". "+item.question;
+   title.textContent=item.id+". ["+(item.category||"সাধারণ জ্ঞান")+"] "+item.question;
    div.appendChild(title);
 
    const details=document.createElement("p");
@@ -206,9 +213,12 @@ async function loadQuestions(){
 
 async function addQuestion(){
  const question=document.getElementById("question").value.trim();
+ const category=document.getElementById("category").value;
+
  const options=["option1","option2","option3","option4"]
   .map(id=>document.getElementById(id).value.trim())
   .filter(Boolean);
+
  const answer=document.getElementById("answer").value.trim();
 
  if(!question||options.length<2||!answer){
@@ -220,23 +230,44 @@ async function addQuestion(){
   const r=await fetch("/api/admin/questions",{
    method:"POST",
    headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({question,options,answer})
+   body:JSON.stringify({question,options,answer,category})
   });
+
   const data=await r.json();
+
   if(!r.ok||!data.success){
    alert(data.message||"প্রশ্ন যোগ হয়নি");
    return;
   }
+
   ["question","option1","option2","option3","option4","answer"]
    .forEach(id=>document.getElementById(id).value="");
+
+  document.getElementById("category").value="সাধারণ জ্ঞান";
+
   alert("প্রশ্ন যোগ হয়েছে!");
   loadQuestions();
- }catch(e){alert("সার্ভারের সঙ্গে যোগাযোগ হয়নি");}
+
+ }catch(e){
+  alert("সার্ভারের সঙ্গে যোগাযোগ হয়নি");
+ }
 }
 
 async function editQuestion(item){
  const question=prompt("প্রশ্ন পরিবর্তন করুন:",item.question);
  if(question===null) return;
+
+ const categories=["বাংলা","সাধারণ জ্ঞান","বিজ্ঞান","প্রযুক্তি"];
+ const category=prompt(
+  "বিষয় লিখুন: বাংলা, সাধারণ জ্ঞান, বিজ্ঞান, প্রযুক্তি",
+  item.category||"সাধারণ জ্ঞান"
+ );
+ if(category===null) return;
+
+ if(!categories.includes(category.trim())){
+  alert("সঠিক বিষয় লিখুন");
+  return;
+ }
 
  const options=[];
  for(let i=0;i<item.options.length;i++){
@@ -252,16 +283,25 @@ async function editQuestion(item){
   const r=await fetch("/api/admin/questions/"+item.id,{
    method:"PUT",
    headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({question:question.trim(),options,answer:answer.trim()})
+   body:JSON.stringify({
+    question:question.trim(),
+    options,
+    answer:answer.trim(),
+    category:category.trim()
+   })
   });
+
   const data=await r.json();
   if(!r.ok||!data.success){
    alert(data.message||"প্রশ্ন পরিবর্তন হয়নি");
    return;
   }
+
   alert("প্রশ্ন পরিবর্তন হয়েছে!");
   loadQuestions();
- }catch(e){alert("সার্ভারের সঙ্গে যোগাযোগ হয়নি");}
+ }catch(e){
+  alert("সার্ভারের সঙ্গে যোগাযোগ হয়নি");
+ }
 }
 
 async function deleteQuestion(id){

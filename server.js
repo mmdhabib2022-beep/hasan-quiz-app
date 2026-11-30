@@ -33,30 +33,27 @@ async function startServer() {
     }
     const requireAdmin = setupAdmin(app);
 
-    app.get("/api/admin/results", requireAdmin, (req, res) => {
+    // Admin Question Management API
+    app.get("/api/admin/questions", requireAdmin, (req, res) => {
         try {
-            const result = db.exec(`
-                SELECT id, player_name, score, total_questions, created_at
-                FROM results
-                ORDER BY id DESC
-                LIMIT 100
-            `);
+            const result = db.exec(
+                "SELECT id, question, options, answer, category FROM questions ORDER BY id"
+            );
 
-            const rows = result.length ? result[0].values : [];
-            const results = rows.map(row => ({
-                id: row[0],
-                playerName: row[1],
-                score: row[2],
-                totalQuestions: row[3],
-                createdAt: row[4]
-            }));
+            const questions = result.length
+                ? result[0].values.map(row => ({
+                    id: row[0],
+                    question: row[1],
+                    options: JSON.parse(row[2]),
+                    answer: row[3],
+                    category: row[4]
+                }))
+                : [];
 
-            res.json({ success: true, results });
+            res.json({ success: true, questions });
+
         } catch (error) {
-            res.status(500).json({
-                success: false,
-                message: "ফলাফল লোড করা যায়নি"
-            });
+            res.status(500).json({ success: false });
         }
     });
 
@@ -96,6 +93,14 @@ async function startServer() {
     app.post("/api/admin/questions", requireAdmin, (req, res) => {
         try {
             const { question, options, answer } = req.body;
+            const category = req.body.category || "সাধারণ জ্ঞান";
+
+            const allowedCategories = [
+                "বাংলা",
+                "সাধারণ জ্ঞান",
+                "বিজ্ঞান",
+                "প্রযুক্তি"
+            ];
 
             if (
                 typeof question !== "string" || !question.trim() ||
@@ -103,24 +108,29 @@ async function startServer() {
                 options.length > 6 ||
                 options.some(x => typeof x !== "string" || !x.trim()) ||
                 typeof answer !== "string" ||
-                !options.includes(answer)
+                !options.includes(answer) ||
+                !allowedCategories.includes(category)
             ) {
                 return res.status(400).json({
                     success: false,
-                    message: "প্রশ্ন ও উত্তরগুলো সঠিকভাবে দিন"
+                    message: "প্রশ্ন, বিষয় ও উত্তর সঠিকভাবে দিন"
                 });
             }
 
-            const result = db.exec("SELECT COALESCE(MAX(id), 0) + 1 FROM questions");
+            const result = db.exec(
+                "SELECT COALESCE(MAX(id), 0) + 1 FROM questions"
+            );
             const id = result[0].values[0][0];
 
             db.run(
-                "INSERT INTO questions (id, question, options, answer) VALUES (?, ?, ?, ?)",
-                [id, question.trim(), JSON.stringify(options), answer]
+                "INSERT INTO questions (id, question, options, answer, category) VALUES (?, ?, ?, ?, ?)",
+                [id, question.trim(), JSON.stringify(options), answer, category]
             );
+
             saveDatabase();
 
             res.json({ success: true, id });
+
         } catch (error) {
             res.status(500).json({ success: false });
         }
@@ -131,6 +141,14 @@ async function startServer() {
         try {
             const id = Number(req.params.id);
             const { question, options, answer } = req.body;
+            const category = req.body.category || "সাধারণ জ্ঞান";
+
+            const allowedCategories = [
+                "বাংলা",
+                "সাধারণ জ্ঞান",
+                "বিজ্ঞান",
+                "প্রযুক্তি"
+            ];
 
             if (
                 !Number.isInteger(id) || id < 1 ||
@@ -138,17 +156,19 @@ async function startServer() {
                 !Array.isArray(options) || options.length < 2 ||
                 options.length > 6 ||
                 options.some(x => typeof x !== "string" || !x.trim()) ||
-                typeof answer !== "string" || !options.includes(answer)
+                typeof answer !== "string" ||
+                !options.includes(answer) ||
+                !allowedCategories.includes(category)
             ) {
                 return res.status(400).json({
                     success: false,
-                    message: "প্রশ্ন ও উত্তরগুলো সঠিকভাবে দিন"
+                    message: "প্রশ্ন, বিষয় ও উত্তর সঠিকভাবে দিন"
                 });
             }
 
             db.run(
-                "UPDATE questions SET question = ?, options = ?, answer = ? WHERE id = ?",
-                [question.trim(), JSON.stringify(options), answer, id]
+                "UPDATE questions SET question = ?, options = ?, answer = ?, category = ? WHERE id = ?",
+                [question.trim(), JSON.stringify(options), answer, category, id]
             );
 
             if (db.getRowsModified() === 0) {
@@ -157,6 +177,7 @@ async function startServer() {
 
             saveDatabase();
             res.json({ success: true });
+
         } catch (error) {
             res.status(500).json({ success: false });
         }
@@ -226,12 +247,23 @@ async function startServer() {
         });
     });
 
-    // Questions API
+    // Questions API with Category Filter
     app.get("/api/questions", (req, res) => {
         try {
-            const result = db.exec(
-                "SELECT id, question, options FROM questions ORDER BY id"
-            );
+            const category = req.query.category;
+
+            let result;
+
+            if (category) {
+                result = db.exec(
+                    "SELECT id, question, options FROM questions WHERE category = ? ORDER BY id",
+                    [category]
+                );
+            } else {
+                result = db.exec(
+                    "SELECT id, question, options FROM questions ORDER BY id"
+                );
+            }
 
             const questions = result.length
                 ? result[0].values.map(row => ({

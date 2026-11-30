@@ -781,3 +781,21 @@ footer {
         font-size: 17px;
     }
 }
+
+#category-select {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    margin: 18px 0;
+    background: #111c30;
+    color: #ffffff;
+    border: 1px solid #00e6b0;
+    border-radius: 12px;
+    font-size: 16px;
+    outline: none;
+}
+
+#category-select:focus {
+    border-color: #00bfff;
+    box-shadow: 0 0 10px rgba(0, 191, 255, 0.3);
+}

@@ -28,12 +28,18 @@ async function startQuiz() {
     startBtn.disabled = true;
 
     try {
-        const response = await fetch("/api/questions");
+        const selectedCategory = document.getElementById("category-select").value;
+const response = await fetch("/api/questions?category=" + encodeURIComponent(selectedCategory));
         const data = await response.json();
 
-        if (!response.ok || !data.success || !data.questions.length) {
-            throw new Error("প্রশ্ন লোড করা যায়নি");
-        }
+        if (!response.ok || !data.success) {
+    throw new Error("প্রশ্ন লোড করা যায়নি");
+}
+
+if (!data.questions.length) {
+    alert("এই বিষয়ে এখনো কোনো প্রশ্ন যোগ করা হয়নি। অন্য বিষয় নির্বাচন করুন।");
+    return;
+}
 
         questions = data.questions;
 

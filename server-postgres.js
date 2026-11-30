@@ -152,7 +152,7 @@ app.put("/api/admin/questions/:id", requireAdmin, async (req, res) => {
                 return res.status(404).json({ success: false });
             }
 
-            res.json({ success: true, message: "Quiz result saved successfully!" });
+            res.json({ success: true, message: "Question updated successfully!" });
         } catch (error) {
             res.status(500).json({ success: false });
         }
@@ -175,7 +175,7 @@ app.put("/api/admin/questions/:id", requireAdmin, async (req, res) => {
                 return res.status(404).json({ success: false });
             }
 
-            res.json({ success: true, message: "Quiz result saved successfully!" });
+            res.json({ success: true, message: "Question deleted successfully!" });
         } catch (error) {
             res.status(500).json({ success: false });
         }

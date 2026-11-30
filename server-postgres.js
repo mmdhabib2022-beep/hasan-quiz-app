@@ -41,6 +41,14 @@ async function startServer() {
         }
     }
 
+    await pool.query(`
+        SELECT setval(
+            pg_get_serial_sequence('questions', 'id'),
+            COALESCE((SELECT MAX(id) FROM questions), 1),
+            EXISTS(SELECT 1 FROM questions)
+        )
+    `);
+
     console.log("PostgreSQL প্রস্তুত!");
 app.get("/api/admin/questions", requireAdmin, async (req, res) => {
         try {

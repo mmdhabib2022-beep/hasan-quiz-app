@@ -8,3 +8,5 @@ server-backup.js
 test-db.js
 test-database.js
 test-db-count.js
+
+.env

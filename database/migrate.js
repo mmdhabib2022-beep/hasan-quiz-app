@@ -35,7 +35,7 @@ async function migrate() {
                 [
                     row[0],
                     row[1],
-                    JSON.parse(row[2]),
+                    JSON.stringify(JSON.parse(row[2])),
                     row[3],
                     row[4]
                 ]
